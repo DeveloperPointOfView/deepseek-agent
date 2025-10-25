@@ -28,6 +28,20 @@ app.log
 
 # Docker
 **/docker-compose.override.yml
+
+# AI agent instruction files (Copilot, AGENTs, etc.)
+.github/copilot-instructions.md
+**/copilot-instructions.md
+AGENT.md
+AGENTS.md
+CLAUDE.md
+*.instructions.md
+.cursorrules
+.windsurfrules
+.clinerules
+.cursor/
+.windsurf/
+.clinerules/
 .env
 __pycache__/
 *.pyc
