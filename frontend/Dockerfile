@@ -1,8 +1,11 @@
-FROM nginx:alpine
+FROM node:18
 
-# Copy static site into nginx webroot
-COPY ./static /usr/share/nginx/html
+WORKDIR /usr/src/app
 
-EXPOSE 80
+COPY package*.json ./
+RUN npm install
 
-CMD ["nginx", "-g", "daemon off;"]
+COPY . .
+
+EXPOSE 5173
+CMD [ "npm", "run", "dev", "--", "--host" ]

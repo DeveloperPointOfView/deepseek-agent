@@ -1,16 +1,13 @@
-# Deepseek Agent
+# Deepseek Agent (Node.js/React Edition)
 
-A FastAPI-based service that exclusively uses Deepseek's API for all LLM operations. This project provides a simple API for chat completions and embeddings using Deepseek's models.
+A Node.js/Express-based service that exclusively uses Deepseek's API for all LLM operations. This project provides a simple API for chat completions and embeddings using Deepseek's models, with a React frontend.
 
 ## Features
 
 - 🤖 Full Deepseek API integration for chat and embeddings
-- 🚀 FastAPI backend with async support
-- 🔒 Environment-based configuration
-- 📝 Automatic API documentation
-- 🗄️ MongoDB for chat history (optional)
-- 🔄 Redis for rate limiting and caching
-- 🐳 Docker and Docker Compose setup
+- 🚀 Node.js/Express backend with async support
+- ⚛️ React frontend built with Vite
+- 🐳 Docker and Docker Compose setup for easy development
 
 ## Quick Start
 
@@ -20,12 +17,12 @@ git clone <repository-url>
 cd deepseek-agent
 ```
 
-2. Create a `.env` file:
+2. Create a `.env` file for the backend:
 ```bash
-cp .env.example .env
+cp .env.example backend-node/.env
 ```
 
-3. Add your Deepseek API key to `.env`:
+3. Add your Deepseek API key to `backend-node/.env`:
 ```env
 DEEPSEEK_API_KEY=your-api-key-here
 ```
@@ -35,16 +32,15 @@ DEEPSEEK_API_KEY=your-api-key-here
 docker compose up -d
 ```
 
-5. Access the API documentation:
-- OpenAPI UI: http://localhost:8000/docs
-- ReDoc: http://localhost:8000/redoc
+5. Access the application:
+- Frontend: http://localhost:5173
 
 ## API Endpoints
 
 ### Chat Completion
 
 ```bash
-curl -X POST http://localhost:8000/api/v1/chat/completions \
+curl -X POST http://localhost:3001/api/v1/chat/completions \
   -H "Content-Type: application/json" \
   -d '{
     "messages": [
@@ -57,7 +53,7 @@ curl -X POST http://localhost:8000/api/v1/chat/completions \
 ### Embeddings
 
 ```bash
-curl -X POST http://localhost:8000/api/v1/embeddings \
+curl -X POST http://localhost:3001/api/v1/embeddings \
   -H "Content-Type: application/json" \
   -d '{
     "text": "Hello world",
@@ -69,32 +65,29 @@ curl -X POST http://localhost:8000/api/v1/embeddings \
 
 ### Backend Setup
 
-1. Create a virtual environment:
+1. Install dependencies:
 ```bash
-python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
+cd backend-node
+npm install
 ```
 
-2. Install dependencies:
+2. Run the development server:
 ```bash
-cd backend
-pip install -r requirements.txt
+npm start
 ```
 
-3. Run the development server:
+### Frontend Setup
+
+1. Install dependencies:
 ```bash
-uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+cd frontend
+npm install
 ```
 
-## Configuration
-
-Key environment variables (see `.env.example` for all options):
-
-- `DEEPSEEK_API_KEY`: Your Deepseek API key
-- `DEEPSEEK_MODEL`: Default model to use (default: "deepseek-chat")
-- `DEBUG`: Enable debug mode (default: false)
-- `MONGODB_URL`: MongoDB connection URL
-- `REDIS_URL`: Redis connection URL
+2. Run the development server:
+```bash
+npm run dev
+```
 
 ## Docker Commands
 
@@ -112,23 +105,3 @@ docker compose logs -f
 ```bash
 docker compose up -d --no-deps --build backend
 ```
-
-## Contributing
-
-1. Fork the repository
-2. Create a feature branch
-3. Commit your changes
-4. Push to the branch
-5. Create a Pull Request
-
-## License
-
-MIT
-
-## Security
-
-- The `.env` file contains sensitive information and should never be committed
-- Use appropriate API key rotation policies
-- Consider implementing rate limiting for production use
-- Use secure headers in production
-- Consider adding authentication for the API endpoints
