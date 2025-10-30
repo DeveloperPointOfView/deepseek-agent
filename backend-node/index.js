@@ -12,6 +12,11 @@ const corsOptions = {
 };
 app.use(cors(corsOptions));
 
+const swaggerUi = require('swagger-ui-express');
+const openapiSpecification = require('./swagger');
+
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(openapiSpecification));
+
 const deepseek = axios.create({
   baseURL: process.env.DEEPSEEK_API_BASE || 'https://api.deepseek.com/v1',
   headers: {
@@ -19,6 +24,42 @@ const deepseek = axios.create({
   }
 });
 
+/**
+ * @swagger
+ * /api/v1/chat/completions:
+ *   post:
+ *     summary: Creates a model response for the given chat conversation.
+ *     tags: [Chat]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               messages:
+ *                 type: array
+ *                 items:
+ *                   type: object
+ *                   properties:
+ *                     role:
+ *                       type: string
+ *                       example: user
+ *                     content:
+ *                       type: string
+ *                       example: Hello!
+ *               temperature:
+ *                 type: number
+ *                 example: 0.7
+ *               max_tokens:
+ *                 type: integer
+ *                 example: 1024
+ *     responses:
+ *       200:
+ *         description: The model's response.
+ *       500:
+ *         description: Server error.
+ */
 app.post('/api/v1/chat/completions', async (req, res) => {
   try {
     const { messages, temperature, max_tokens } = req.body;
@@ -34,6 +75,31 @@ app.post('/api/v1/chat/completions', async (req, res) => {
   }
 });
 
+/**
+ * @swagger
+ * /api/v1/embeddings:
+ *   post:
+ *     summary: Get a vector representation of a given input.
+ *     tags: [Embeddings]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               text:
+ *                 type: string
+ *                 example: Hello, world!
+ *               model:
+ *                 type: string
+ *                 example: deepseek-embedding
+ *     responses:
+ *       200:
+ *         description: The embedding vector.
+ *       500:
+ *         description: Server error.
+ */
 app.post('/api/v1/embeddings', async (req, res) => {
   try {
     const { text, model } = req.body;
@@ -47,6 +113,27 @@ app.post('/api/v1/embeddings', async (req, res) => {
   }
 });
 
+/**
+ * @swagger
+ * /health:
+ *   get:
+ *     summary: Returns the health status of the service.
+ *     tags: [Health]
+ *     responses:
+ *       200:
+ *         description: The health status of the service.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                   example: healthy
+ *                 service:
+ *                   type: string
+ *                   example: deepseek-agent-node
+ */
 app.get('/health', (req, res) => {
   res.json({ status: 'healthy', service: 'deepseek-agent-node' });
 });
