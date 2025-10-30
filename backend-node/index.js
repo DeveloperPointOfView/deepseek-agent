@@ -57,21 +57,42 @@ const deepseek = axios.create({
  *     responses:
  *       200:
  *         description: The model's response.
+ *       400:
+ *         description: Bad request, for example, missing or empty `messages` field.
  *       500:
  *         description: Server error.
  */
 app.post('/api/v1/chat/completions', async (req, res) => {
   try {
     const { messages, temperature, max_tokens } = req.body;
-    const response = await deepseek.post('/chat/completions', {
+
+    if (!messages || !Array.isArray(messages) || messages.length === 0) {
+      return res.status(400).json({ detail: 'The `messages` field is required and must be a non-empty array.' });
+    }
+
+    const payload = {
+      model: 'deepseek-chat',
       messages,
-      temperature,
-      max_tokens,
-      model: 'deepseek-chat'
-    });
+    };
+
+    if (temperature !== undefined) {
+      payload.temperature = temperature;
+    }
+
+    if (max_tokens !== undefined) {
+      payload.max_tokens = max_tokens;
+    }
+
+    const response = await deepseek.post('/chat/completions', payload);
     res.json(response.data);
   } catch (error) {
-    res.status(500).json({ detail: error.message });
+    if (error.response) {
+      return res.status(error.response.status).json({ detail: error.response.data });
+    } else if (error.request) {
+      return res.status(500).json({ detail: 'No response received from Deepseek API.' });
+    } else {
+      return res.status(500).json({ detail: error.message });
+    }
   }
 });
 
@@ -97,19 +118,34 @@ app.post('/api/v1/chat/completions', async (req, res) => {
  *     responses:
  *       200:
  *         description: The embedding vector.
+ *       400:
+ *         description: Bad request, for example, missing or empty `text` field.
  *       500:
  *         description: Server error.
  */
 app.post('/api/v1/embeddings', async (req, res) => {
   try {
     const { text, model } = req.body;
-    const response = await deepseek.post('/embeddings', {
+
+    if (!text || typeof text !== 'string' || text.trim().length === 0) {
+        return res.status(400).json({ detail: 'The `text` field is required and must be a non-empty string.' });
+    }
+
+    const payload = {
       input: text,
-      model: model || 'deepseek-embedding'
-    });
+      model: model || 'deepseek-embedding',
+    };
+
+    const response = await deepseek.post('/embeddings', payload);
     res.json(response.data);
   } catch (error) {
-    res.status(500).json({ detail: error.message });
+    if (error.response) {
+      return res.status(error.response.status).json({ detail: error.response.data });
+    } else if (error.request) {
+      return res.status(500).json({ detail: 'No response received from Deepseek API.' });
+    } else {
+      return res.status(500).json({ detail: error.message });
+    }
   }
 });
 
